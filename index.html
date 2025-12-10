@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Customer Enquiry Inbox</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --green-dark: #0b3d2e;
+      --green-dark-soft: #145940;
+      --green-accent: #1f7a4d;
+      --green-light: #e7f4ee;
+      --bg: #f6f7f9;
+      --card-bg: #ffffff;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --border-subtle: #dde0e7;
+      --danger: #b91c1c;
+      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.12);
+      --radius-xl: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top left, #e2f3eb 0, #f6f7f9 45%);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 720px) {
+      header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: conic-gradient(
+        from 180deg at 50% 50%,
+        #0b3d2e,
+        #1f7a4d,
+        #0b3d2e
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      color: var(--green-dark);
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      border-radius: 999px;
+      background: rgba(11, 61, 46, 0.04);
+      padding: 4px;
+      align-self: flex-start;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease,
+        transform 0.1s ease;
+    }
+
+    .mode-tab span.icon {
+      font-size: 14px;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--green-dark);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
+      transform: translateY(-1px);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(11, 61, 46, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(11, 61, 46, 0.08),
+        transparent 40%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green-dark);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 61, 46, 0.18);
+      background: rgba(231, 244, 238, 0.85);
+      color: var(--green-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--green-accent);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input,
+    textarea {
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.9);
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease, transform 0.08s ease;
+      resize: vertical;
+      min-height: 38px;
+      font-family: inherit;
+    }
+
+    .input:focus,
+    textarea:focus {
+      border-color: var(--green-accent);
+      box-shadow: 0 0 0 1px rgba(31, 122, 77, 0.2),
+        0 10px 25px rgba(15, 23, 42, 0.15);
+      background: #ffffff;
+      transform: translateY(-0.5px);
+    }
+
+    textarea {
+      min-height: 110px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .input-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .required {
+      color: #b91c1c;
+      margin-left: 2px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: radial-gradient(
+        circle at 0% 0%,
+        #1f7a4d 0,
+        #0b3d2e 40%,
+        #05251a 100%
+      );
+      color: #ffffff;
+      box-shadow: 0 14px 30px rgba(11, 61, 46, 0.5);
+      transition: transform 0.1s ease, box-shadow 0.1s ease,
+        filter 0.15s ease, opacity 0.1s ease;
+      margin-top: 4px;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 18px 38px rgba(11, 61, 46, 0.6);
+    }
+
+    .button:active {
+      transform: translateY(0);
+      box-shadow: 0 9px 18px rgba(11, 61, 46, 0.5);
+    }
+
+    .button[disabled] {
+      opacity: 0.7;
+      cursor: default;
+      box-shadow: 0 10px 22px rgba(11, 61, 46, 0.3);
+    }
+
+    .button-ghost {
+      border-radius: 999px;
+      border: 1px solid rgba(11, 61, 46, 0.25);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--green-dark);
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+      transition: background 0.12s ease, transform 0.08s ease,
+        box-shadow 0.12s ease;
+    }
+
+    .button-ghost:hover {
+      background: rgba(11, 61, 46, 0.04);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .status-text {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .status-text.success {
+      color: var(--green-accent);
+    }
+
+    .status-text.error {
+      color: var(--danger);
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(11, 61, 46, 0.04);
+      color: var(--green-dark-soft);
+      border: 1px dashed rgba(11, 61, 46, 0.18);
+    }
+
+    /* Staff view */
+    #staff-view {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .staff-header-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .staff-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .staff-meta-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--green-accent);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .select {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      outline: none;
+      cursor: pointer;
+      min-width: 120px;
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        transform 0.08s ease;
+    }
+
+    .select:focus {
+      border-color: var(--green-accent);
+      box-shadow: 0 0 0 1px rgba(31, 122, 77, 0.25),
+        0 12px 26px rgba(15, 23, 42, 0.12);
+      transform: translateY(-0.5px);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .enquiry-list {
+      margin-top: 6px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 6px;
+    }
+
+    .enquiry-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 14px 8px 6px;
+    }
+
+    .enquiry-card {
+      border-radius: 14px;
+      border: 1px solid rgba(11, 61, 46, 0.12);
+      padding: 10px 11px;
+      margin-bottom: 8px;
+      background: linear-gradient(
+        135deg,
+        rgba(231, 244, 238, 0.55),
+        #ffffff
+      );
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 8px;
+      font-size: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 800px) {
+      .enquiry-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .enquiry-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 0 0,
+        rgba(31, 122, 77, 0.18),
+        transparent 55%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .enquiry-card:hover::before {
+      opacity: 1;
+    }
+
+    .enquiry-main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .enquiry-name {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--green-dark);
+      margin-bottom: 2px;
+    }
+
+    .enquiry-email {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .enquiry-message {
+      font-size: 12px;
+      line-height: 1.35;
+      color: #111827;
+      white-space: pre-wrap;
+    }
+
+    .enquiry-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+
+    .status-badge--New {
+      background: rgba(22, 163, 74, 0.08);
+      color: #166534;
+      border: 1px solid rgba(22, 163, 74, 0.5);
+    }
+
+    .status-badge--Contacted {
+      background: rgba(234, 179, 8, 0.08);
+      color: #854d0e;
+      border: 1px solid rgba(234, 179, 8, 0.6);
+    }
+
+    .status-badge--Closed {
+      background: rgba(148, 163, 184, 0.12);
+      color: #334155;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .enquiry-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      color: #4b5563;
+    }
+
+    .enquiry-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .enquiry-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .button-chip {
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 11px;
+      padding: 4px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.08s ease,
+        box-shadow 0.12s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .button-chip:hover {
+      background: rgba(11, 61, 46, 0.05);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .button-chip:active {
+      transform: translateY(0);
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .button-chip[data-action="Contacted"] {
+      border-color: rgba(234, 179, 8, 0.7);
+    }
+
+    .button-chip[data-action="Closed"] {
+      border-color: rgba(148, 163, 184, 0.9);
+    }
+
+    .enquiry-timestamp {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .label-pill {
+      padding: 2px 7px;
+      font-size: 10px;
+      border-radius: 999px;
+      background: rgba(11, 61, 46, 0.08);
+      color: var(--green-dark);
+    }
+
+    .staff-status {
+      font-size: 11px;
+      min-height: 16px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .staff-status strong {
+      color: var(--green-accent);
+    }
+
+    .tag-pill {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 10px;
+    }
+
+    .loading-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(148, 163, 184, 0.5);
+      border-top-color: var(--green-accent);
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .pill-count {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(11, 61, 46, 0.06);
+      color: var(--green-dark-soft);
+      border: 1px solid rgba(11, 61, 46, 0.18);
+    }
+
+    .pill-count strong {
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">CI</div>
+        <div class="brand-text">
+          <h1>Customer Enquiry Inbox</h1>
+          <p>Public form on the left, inbox for staff on the right.</p>
+        </div>
+      </div>
+
+      <div class="mode-tabs" id="view-tabs">
+        <button
+          class="mode-tab active"
+          data-target="public-form-card"
+          type="button"
+        >
+          <span class="icon">📝</span>
+          Public form
+        </button>
+        <button
+          class="mode-tab"
+          data-target="staff-view-card"
+          type="button"
+        >
+          <span class="icon">📥</span>
+          Staff inbox
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- PUBLIC ENQUIRY FORM -->
+      <section class="card" id="public-form-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span>Send us an enquiry</span>
+            </div>
+            <div class="card-subtitle">
+              This form writes directly to your Firestore collection.
+            </div>
+          </div>
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Live to Firestore
+          </div>
+        </div>
+
+        <form id="enquiry-form">
+          <div class="input-row">
+            <label>
+              Name<span class="required">*</span>
+              <input
+                type="text"
+                id="name"
+                class="input"
+                placeholder="Jane Doe"
+                autocomplete="name"
+                required
+              />
+            </label>
+
+            <label>
+              Email<span class="required">*</span>
+              <input
+                type="email"
+                id="email"
+                class="input"
+                placeholder="jane@example.com"
+                autocomplete="email"
+                required
+              />
+            </label>
+          </div>
+
+          <label>
+            Subject<span class="required">*</span>
+            <input
+              type="text"
+              id="subject"
+              class="input"
+              placeholder="How can we help you?"
+              required
+            />
+          </label>
+
+          <label>
+            Message<span class="required">*</span>
+            <textarea
+              id="message"
+              placeholder="Write your question or request here…"
+              required
+            ></textarea>
+          </label>
+
+          <div class="pill-row">
+            <span class="pill">New enquiries start with status <strong>New</strong>.</span>
+            <span class="pill">Staff can later mark as <strong>Contacted</strong> or <strong>Closed</strong>.</span>
+          </div>
+
+          <button class="button" type="submit" id="submit-btn">
+            <span>Submit enquiry</span>
+            <span>↗</span>
+          </button>
+
+          <div class="status-text" id="form-status"></div>
+        </form>
+      </section>
+
+      <!-- STAFF VIEW -->
+      <section class="card" id="staff-view-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span>Staff inbox</span>
+            </div>
+            <div class="card-subtitle">
+              Enquiries are shown newest-first. Update their status in one click.
+            </div>
+          </div>
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Internal use
+          </div>
+        </div>
+
+        <div id="staff-view">
+          <div class="staff-header-line">
+            <div class="staff-meta">
+              <span class="staff-meta-dot"></span>
+              <span id="staff-loading-text" class="loading-line">
+                <span class="spinner"></span>
+                <span>Connecting to Firestore…</span>
+              </span>
+            </div>
+            <button
+              type="button"
+              class="button-ghost"
+              id="refresh-btn"
+            >
+              <span>⟳</span>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <div class="filter-row">
+            <select id="status-filter" class="select">
+              <option value="all">Status: All</option>
+              <option value="New">Status: New</option>
+              <option value="Contacted">Status: Contacted</option>
+              <option value="Closed">Status: Closed</option>
+            </select>
+
+            <input
+              type="search"
+              id="search-input"
+              class="input search-input"
+              placeholder="Search name, email or subject…"
+            />
+
+            <div class="pill-count" id="count-pill">
+              <strong>0</strong> enquiries
+            </div>
+          </div>
+
+          <div class="staff-status" id="staff-status"></div>
+
+          <div class="enquiry-list" id="enquiry-list">
+            <div class="enquiry-empty">
+              No enquiries yet. New submissions will appear here instantly.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase SDKs (compat version for simple inline usage) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    /******************************************************************
+     * 1. FIREBASE CONFIG
+     * ---------------------------------------------------------------
+     * Replace the placeholder values below with your actual Firebase
+     * project settings from the Firebase console (Project settings →
+     * General → Your apps → SDK setup and configuration).
+     ******************************************************************/
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzj-1OUTPggP8raPaO4kecHMruft-7qlM",
+      authDomain: "custom-enq.firebaseapp.com",
+      projectId: "custom-enq",
+      // Optional but recommended:
+      storageBucket: "custom-enq.firebasestorage.app",
+      messagingSenderId: "912120656678",
+      appId: "1:912120656678:web:a04e3436af81dbf99c07e7"
+    };
+
+    // Initialize Firebase + Firestore
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (err) {
+      console.error("Firebase init error", err);
+      const status = document.getElementById("staff-status");
+      status.textContent =
+        "⚠️ Could not connect to Firebase. Check your config values in the code.";
+      document.getElementById("staff-loading-text").classList.add("hidden");
+    }
+
+    /******************************************************************
+     * 2. TABS (PUBLIC FORM vs STAFF VIEW) - purely UI
+     ******************************************************************/
+    const tabs = document.querySelectorAll(".mode-tab");
+    const cards = {
+      "public-form-card": document.getElementById("public-form-card"),
+      "staff-view-card": document.getElementById("staff-view-card")
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const targetId = tab.dataset.target;
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        Object.entries(cards).forEach(([id, el]) => {
+          if (id === targetId) {
+            el.style.display = "block";
+          } else {
+            el.style.display = window.innerWidth > 900 ? "block" : "none";
+          }
+        });
+      });
+    });
+
+    // On initial load for small screens: only show the public form
+    if (window.innerWidth <= 900) {
+      cards["public-form-card"].style.display = "block";
+      cards["staff-view-card"].style.display = "none";
+    }
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900) {
+        cards["public-form-card"].style.display = "block";
+        cards["staff-view-card"].style.display = "block";
+      } else {
+        const activeTab = document.querySelector(".mode-tab.active");
+        Object.entries(cards).forEach(([id, el]) => {
+          el.style.display = id === activeTab.dataset.target ? "block" : "none";
+        });
+      }
+    });
+
+    /******************************************************************
+     * 3. PUBLIC FORM: CREATE ENQUIRY
+     ******************************************************************/
+    const form = document.getElementById("enquiry-form");
+    const formStatus = document.getElementById("form-status");
+    const submitBtn = document.getElementById("submit-btn");
+
+    function setFormStatus(msg, type = "") {
+      formStatus.textContent = msg;
+      formStatus.classList.remove("success", "error");
+      if (type) formStatus.classList.add(type);
+    }
+
+    if (form) {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!db) {
+          setFormStatus(
+            "Could not send enquiry: Firestore is not initialised.",
+            "error"
+          );
+          return;
+        }
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const subject = document.getElementById("subject").value.trim();
+        const message = document.getElementById("message").value.trim();
+
+        if (!name || !email || !subject || !message) {
+          setFormStatus("Please fill in all required fields.", "error");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        setFormStatus("Sending enquiry…");
+
+        try {
+          await db.collection("enquiries").add({
+            name,
+            email,
+            subject,
+            message,
+            status: "New",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          setFormStatus(
+            "Thank you! Your enquiry has been received.",
+            "success"
+          );
+          form.reset();
+        } catch (err) {
+          console.error("Error saving enquiry", err);
+          setFormStatus(
+            "Something went wrong while sending your enquiry. Please try again.",
+            "error"
+          );
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    }
+
+    /******************************************************************
+     * 4. STAFF VIEW: LIST + UPDATE ENQUIRIES
+     ******************************************************************/
+    const enquiryListEl = document.getElementById("enquiry-list");
+    const staffStatusEl = document.getElementById("staff-status");
+    const loadingTextEl = document.getElementById("staff-loading-text");
+    const statusFilterEl = document.getElementById("status-filter");
+    const searchInputEl = document.getElementById("search-input");
+    const countPillEl = document.getElementById("count-pill");
+    const refreshBtn = document.getElementById("refresh-btn");
+
+    let allEnquiries = [];
+    let unsubscribe = null;
+    let isInitialLoadDone = false;
+
+    function setStaffStatus(msg, isError = false) {
+      staffStatusEl.innerHTML = msg || "";
+      staffStatusEl.style.color = isError ? "#b91c1c" : "var(--text-muted)";
+    }
+
+    function formatDate(timestamp) {
+      if (!timestamp) return "Pending timestamp…";
+      try {
+        const date =
+          timestamp.toDate && typeof timestamp.toDate === "function"
+            ? timestamp.toDate()
+            : new Date(timestamp);
+        return (
+          date.toLocaleString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          }) + " (" + getRelativeTime(date) + ")"
+        );
+      } catch (_) {
+        return "Unknown";
+      }
+    }
+
+    function getRelativeTime(date) {
+      const diffMs = Date.now() - date.getTime();
+      const diffSec = Math.round(diffMs / 1000);
+      const diffMin = Math.round(diffSec / 60);
+      const diffHr = Math.round(diffMin / 60);
+      const diffDay = Math.round(diffHr / 24);
+
+      if (diffSec < 60) return "just now";
+      if (diffMin < 60) return diffMin + " min ago";
+      if (diffHr < 24) return diffHr + " hrs ago";
+      if (diffDay === 1) return "1 day ago";
+      return diffDay + " days ago";
+    }
+
+    function applyFilters(enquiries) {
+      const statusFilter = statusFilterEl.value;
+      const searchTerm = searchInputEl.value.trim().toLowerCase();
+      let result = [...enquiries];
+
+      if (statusFilter !== "all") {
+        result = result.filter((e) => (e.status || "New") === statusFilter);
+      }
+
+      if (searchTerm) {
+        result = result.filter((e) => {
+          return (
+            (e.name || "").toLowerCase().includes(searchTerm) ||
+            (e.email || "").toLowerCase().includes(searchTerm) ||
+            (e.subject || "").toLowerCase().includes(searchTerm) ||
+            (e.message || "").toLowerCase().includes(searchTerm)
+          );
+        });
+      }
+
+      return result;
+    }
+
+    function updateCountPill(total, visible) {
+      if (visible === total || visible === undefined) {
+        countPillEl.innerHTML = "<strong>" + total + "</strong> enquiries";
+      } else {
+        countPillEl.innerHTML =
+          "<strong>" +
+          visible +
+          "</strong> of <strong>" +
+          total +
+          "</strong> enquiries";
+      }
+    }
+
+    function renderEnquiries() {
+      if (!enquiryListEl) return;
+
+      const filtered = applyFilters(allEnquiries);
+
+      enquiryListEl.innerHTML = "";
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "enquiry-empty";
+        empty.textContent =
+          allEnquiries.length === 0
+            ? "No enquiries yet."
+            : "No enquiries match your filters.";
+        enquiryListEl.appendChild(empty);
+      } else {
+        filtered.forEach((enq) => {
+          const card = document.createElement("div");
+          card.className = "enquiry-card";
+          card.dataset.id = enq.id;
+
+          const main = document.createElement("div");
+          main.className = "enquiry-main";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "enquiry-name";
+          nameEl.textContent = enq.name || "Unknown name";
+
+          const emailEl = document.createElement("div");
+          emailEl.className = "enquiry-email";
+          emailEl.textContent = enq.email || "No email provided";
+
+          const msgEl = document.createElement("div");
+          msgEl.className = "enquiry-message";
+          msgEl.textContent = enq.message || "";
+
+          const meta = document.createElement("div");
+          meta.className = "enquiry-meta";
+
+          const statusBadge = document.createElement("span");
+          const status = enq.status || "New";
+          statusBadge.className = "status-badge status-badge--" + status;
+          statusBadge.innerHTML =
+            '<span class="status-dot"></span><span>' + status + "</span>";
+
+          const subject = document.createElement("span");
+          subject.className = "label-pill";
+          subject.textContent = enq.subject || "No subject";
+
+          const idEl = document.createElement("span");
+          idEl.className = "enquiry-id";
+          idEl.textContent = enq.id.slice(0, 10) + "…";
+
+          meta.appendChild(statusBadge);
+          meta.appendChild(subject);
+          meta.appendChild(idEl);
+
+          main.appendChild(nameEl);
+          main.appendChild(emailEl);
+          main.appendChild(msgEl);
+          main.appendChild(meta);
+
+          const actions = document.createElement("div");
+          actions.className = "enquiry-actions";
+
+          const buttons = document.createElement("div");
+          buttons.className = "enquiry-buttons";
+
+          ["New", "Contacted", "Closed"].forEach((state) => {
+            if (state === status) return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "button-chip";
+            btn.dataset.action = state;
+            btn.textContent = state === "Contacted" ? "Mark contacted" : "Close";
+            btn.addEventListener("click", () =>
+              updateStatus(enq.id, state)
+            );
+            buttons.appendChild(btn);
+          });
+
+          const timestamp = document.createElement("div");
+          timestamp.className = "enquiry-timestamp";
+          timestamp.textContent = formatDate(enq.createdAt);
+
+          actions.appendChild(buttons);
+          actions.appendChild(timestamp);
+
+          card.appendChild(main);
+          card.appendChild(actions);
+          enquiryListEl.appendChild(card);
+        });
+      }
+
+      updateCountPill(allEnquiries.length, filtered.length);
+    }
+
+    async function updateStatus(id, status) {
+      if (!db) return;
+      const prevText = staffStatusEl.textContent;
+      setStaffStatus("Updating status…");
+      try {
+        await db.collection("enquiries").doc(id).update({
+          status,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        setStaffStatus("Status updated to “" + status + "”.");
+        setTimeout(() => setStaffStatus(prevText), 1400);
+      } catch (err) {
+        console.error("Error updating status", err);
+        setStaffStatus(
+          "Error updating status. Check console for details.",
+          true
+        );
+      }
+    }
+
+    function attachRealtimeListener() {
+      if (!db) return;
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
+
+      loadingTextEl.classList.remove("hidden");
+      setStaffStatus("Listening for new enquiries…");
+
+      unsubscribe = db
+        .collection("enquiries")
+        .orderBy("createdAt", "desc")
+        .onSnapshot(
+          (snapshot) => {
+            loadingTextEl.classList.add("hidden");
+            isInitialLoadDone = true;
+
+            allEnquiries = snapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...(doc.data() || {})
+            }));
+
+            renderEnquiries();
+
+            if (snapshot.empty) {
+              setStaffStatus("No enquiries yet. New ones will appear here.");
+            } else {
+              const newCount = allEnquiries.filter(
+                (e) => (e.status || "New") === "New"
+              ).length;
+              const msg =
+                "Showing latest " +
+                allEnquiries.length +
+                " enquiries. " +
+                (newCount
+                  ? "<strong>" + newCount + "</strong> marked as New."
+                  : "All enquiries have been processed.");
+              setStaffStatus(msg);
+            }
+          },
+          (error) => {
+            console.error("Error listening to enquiries", error);
+            loadingTextEl.classList.add("hidden");
+            setStaffStatus(
+              "Error loading enquiries. See console for more details.",
+              true
+            );
+          }
+        );
+    }
+
+    if (db) {
+      attachRealtimeListener();
+    }
+
+    // Filters and search
+    statusFilterEl.addEventListener("change", renderEnquiries);
+    searchInputEl.addEventListener("input", () => {
+      renderEnquiries();
+    });
+
+    // Manual refresh
+    refreshBtn.addEventListener("click", () => {
+      if (!db) return;
+      setStaffStatus("Refreshing from Firestore…");
+      attachRealtimeListener();
+    });
+  </script>
+</body>
+</html>
